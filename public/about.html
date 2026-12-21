@@ -84,7 +84,7 @@
       "operatingSystem": "Any (web browser)",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
-      "codeRepository": "https://github.com/idontreallyknow-20/jarvis",
+      "sameAs": "https://github.com/idontreallyknow-20/jarvis",
       "screenshot": "https://jarvis-joseph-leung.vercel.app/jarvis-memory-graph.webp",
       "creator": { "@id": "https://josephleung-site.vercel.app/#joseph" }
     }
@@ -193,7 +193,8 @@ node bridge/server.mjs</code></pre></li>
 
     <h2 id="privacy">Privacy and safety</h2>
     <ul class="plain">
-      <li>Your memories, chat history and settings never leave your browser's local storage.</li>
+      <li>Your memories, chat history and settings are saved only in your browser's local storage.</li>
+      <li>To get a reply, JARVIS sends Claude what you say plus up to the last 12 messages, through the bridge or your API key. Voice input uses your browser's own speech recognition, which may process audio on the browser maker's servers.</li>
       <li>The bridge only listens on <code>127.0.0.1</code> and only accepts requests from localhost and this site, so other websites can't drive it.</li>
       <li>Build mode can read and edit files but can't run commands unless you turn that on. Keep your project in git so every change is easy to review.</li>
     </ul>
