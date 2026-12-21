@@ -1,0 +1,36 @@
+/* Shared by the app and the about page. Type: Archivo (SIL OFL, fonts/archivo-LICENSE.txt). */
+@font-face{font-family:Archivo;src:url(./fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  --void:#03090d;      /* the room */
+  --glass:#07151c;     /* panels */
+  --cyan:#5cd4f7;      /* JARVIS, and anything you can press */
+  --amber:#ffae4d;     /* you */
+  --ink:#e2f3f8;
+  --soft:#93b4c0;      /* secondary text, 8.9:1 on --void */
+  --line:rgba(147,206,224,.2);
+  --sans:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--void)}
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--cyan);text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{color:var(--ink)}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+::selection{background:var(--cyan);color:var(--void)}
+code,pre{font-family:var(--mono)}
+.wordmark{font-weight:640;font-stretch:125%;letter-spacing:.06em;font-size:17px;color:var(--ink);text-decoration:none}
+
+/* the two marks used everywhere for who said it: solid = you, ring = JARVIS */
+.mark{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%}
+.mark.u{background:var(--amber)}
+.mark.j{border:2px solid var(--cyan)}
+
+.btn{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;
+  border:1px solid var(--cyan);border-radius:3px;background:none;color:var(--cyan);font:560 15px/1.2 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.btn:hover{background:var(--cyan);color:var(--void)}
+.btn.quiet{border-color:var(--line);color:var(--ink)}
+.btn.quiet:hover{border-color:var(--soft);background:none}
+.btn:disabled{opacity:.5;cursor:default}
+.cmd{position:relative;margin:0;padding:14px 16px;background:#020609;border:1px solid var(--line);border-radius:3px;color:var(--ink);font-size:13.5px;line-height:1.7;overflow-x:auto;tab-size:2}

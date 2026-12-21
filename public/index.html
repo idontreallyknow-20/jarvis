@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#04070c" />
+<meta name="theme-color" content="#03090d" />
 <title>JARVIS | a holographic AI voice assistant by Joseph Leung</title>
 <meta name="description" content="JARVIS is a free, open-source AI voice assistant by Joseph Leung. Talk to Claude hands-free and watch every conversation grow into a glowing holographic memory graph." />
 <meta name="author" content="Joseph Leung" />
@@ -25,12 +25,12 @@
 <meta property="og:image" content="https://idontreallyknow-20.github.io/jarvis/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The JARVIS glowing orb and memory graph, with the caption: an AI voice assistant by Joseph Leung" />
+<meta property="og:image:alt" content="The JARVIS memory graph around its dial, with the caption: an AI voice assistant with a memory you can see, by Joseph Leung" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="JARVIS | a holographic AI voice assistant by Joseph Leung" />
 <meta name="twitter:description" content="Talk to Claude hands-free and watch every conversation grow into a glowing holographic memory graph." />
 <meta name="twitter:image" content="https://idontreallyknow-20.github.io/jarvis/og-image.png" />
-<meta name="twitter:image:alt" content="The JARVIS glowing orb and memory graph, with the caption: an AI voice assistant by Joseph Leung" />
+<meta name="twitter:image:alt" content="The JARVIS memory graph around its dial, with the caption: an AI voice assistant with a memory you can see, by Joseph Leung" />
 
 <script type="application/ld+json">
 {
@@ -85,392 +85,121 @@
   ]
 }
 </script>
-<style>
-  /* ============================================================
-     JARVIS — holographic voice assistant UI
-     Aesthetic: Iron Man HUD. Cyan glow, thin lines, dark glass.
-     Everything is self-contained (no fonts/scripts/CDNs) so the
-     page hosts as a static site with a strict CSP.
-     ============================================================ */
-  :root{
-    --bg:#04070c;
-    --bg2:#060c14;
-    --cyan:#38e0ff;
-    --cyan-rgb:56,224,255;
-    --amber:#ffb54a;
-    --amber-rgb:255,181,74;
-    --ink:#bfe9f7;
-    --ink-dim:#6f97a8;
-    --line:rgba(56,224,255,.18);
-    --line-soft:rgba(56,224,255,.09);
-    --panel:rgba(6,16,24,.62);
-    --danger:#ff5d6c;
-    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:var(--sans);overflow:hidden;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-    touch-action:manipulation;
-  }
-  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
-
-  /* ---- app shell ---- */
-  .shell{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;pointer-events:none}
-  .shell > *{pointer-events:auto}
-
-  /* ---- top bar ---- */
-  .topbar{
-    display:flex;align-items:center;gap:14px;padding:14px 18px;
-    font-family:var(--mono);
-  }
-  .brand{display:flex;align-items:baseline;gap:10px;letter-spacing:.42em;font-weight:600;margin:0;font-size:inherit}
-  .brand b{font-size:19px;color:#eafaff;text-shadow:0 0 14px rgba(var(--cyan-rgb),.55)}
-  .brand small{font-size:9.5px;color:var(--ink-dim);letter-spacing:.3em}
-  .grow{flex:1}
-  .status{
-    display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.24em;
-    color:var(--ink-dim);text-transform:uppercase;
-  }
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);
-    box-shadow:0 0 10px var(--cyan);animation:breathe 2.6s ease-in-out infinite}
-  body[data-state="listening"] .dot{background:var(--amber);box-shadow:0 0 12px var(--amber);animation-duration:.9s}
-  body[data-state="thinking"] .dot{animation-duration:.5s}
-  body[data-state="speaking"] .dot{background:#7bffcf;box-shadow:0 0 12px #7bffcf}
-  body[data-bridge="offline"][data-state="idle"] .dot{background:var(--danger);box-shadow:0 0 10px var(--danger);animation:none;opacity:.8}
-  @keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
-
-  .iconbtn{
-    -webkit-appearance:none;appearance:none;cursor:pointer;
-    background:linear-gradient(180deg,rgba(var(--cyan-rgb),.08),rgba(var(--cyan-rgb),.02));
-    border:1px solid var(--line);color:var(--ink);
-    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
-    padding:8px 12px;border-radius:8px;transition:.16s;position:relative;
-  }
-  .iconbtn:hover{border-color:rgba(var(--cyan-rgb),.5);color:#eafaff;
-    box-shadow:0 0 18px rgba(var(--cyan-rgb),.16) inset,0 0 14px rgba(var(--cyan-rgb),.12)}
-  .iconbtn.on{border-color:rgba(var(--cyan-rgb),.7);color:#eafaff;
-    box-shadow:0 0 22px rgba(var(--cyan-rgb),.22) inset}
-  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-  .seg .iconbtn{border:0;border-radius:0}
-  .seg .iconbtn+.iconbtn{border-left:1px solid var(--line)}
-  .seg .iconbtn.on{background:linear-gradient(180deg,rgba(var(--cyan-rgb),.2),rgba(var(--cyan-rgb),.05))}
-
-  /* ---- center orb ---- */
-  .center{flex:1;display:flex;align-items:center;justify-content:center;position:relative;pointer-events:none}
-  .orb-wrap{position:relative;pointer-events:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
-  body.memoryview .orb-wrap{transform:scale(.62) translateY(-2vh);opacity:.85}
-  .orb{
-    --sz:min(46vmin,340px);width:var(--sz);height:var(--sz);border-radius:50%;
-    display:grid;place-items:center;cursor:pointer;position:relative;isolation:isolate;
-    -webkit-appearance:none;appearance:none;border:0;padding:0;color:inherit;font:inherit;
-    background:radial-gradient(circle at 50% 42%,rgba(var(--cyan-rgb),.20),rgba(var(--cyan-rgb),.05) 46%,transparent 62%);
-  }
-  .orb::before{ /* glass core */
-    content:"";position:absolute;inset:22%;border-radius:50%;
-    background:radial-gradient(circle at 50% 40%,rgba(180,245,255,.9),rgba(var(--cyan-rgb),.5) 40%,rgba(10,40,60,.15) 70%,transparent 74%);
-    box-shadow:0 0 60px rgba(var(--cyan-rgb),.35),inset 0 0 40px rgba(var(--cyan-rgb),.35);
-    filter:saturate(1.1);animation:orbPulse 4.2s ease-in-out infinite;
-  }
-  .orb::after{ /* rotating reticle */
-    content:"";position:absolute;inset:6%;border-radius:50%;
-    border:1px solid rgba(var(--cyan-rgb),.28);
-    box-shadow:0 0 22px rgba(var(--cyan-rgb),.12) inset;
-    background:
-      conic-gradient(from 0deg,transparent 0 84deg,rgba(var(--cyan-rgb),.35) 88deg 92deg,transparent 96deg 174deg,rgba(var(--cyan-rgb),.35) 178deg 182deg,transparent 186deg 264deg,rgba(var(--cyan-rgb),.35) 268deg 272deg,transparent 276deg 354deg,rgba(var(--cyan-rgb),.35) 358deg 360deg) padding-box;
-    -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%,#000 66%,transparent 67%);
-            mask:radial-gradient(circle,transparent 63%,#000 64%,#000 66%,transparent 67%);
-    animation:spin 18s linear infinite;
-  }
-  .orb .ring2{
-    position:absolute;inset:-4%;border-radius:50%;
-    border:1px dashed rgba(var(--cyan-rgb),.18);
-    animation:spin 40s linear infinite reverse;
-  }
-  .orb .cta{
-    position:relative;z-index:2;font-family:var(--mono);font-size:10.5px;letter-spacing:.34em;
-    text-transform:uppercase;color:#eafaff;text-shadow:0 0 12px rgba(var(--cyan-rgb),.7);
-    pointer-events:none;text-align:center;line-height:1.7;opacity:.9;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes orbPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.045);opacity:1}}
-
-  body[data-state="listening"] .orb::before{animation-duration:1s;
-    background:radial-gradient(circle at 50% 40%,rgba(255,240,210,.95),rgba(var(--amber-rgb),.6) 42%,rgba(60,30,0,.15) 72%,transparent 76%);
-    box-shadow:0 0 80px rgba(var(--amber-rgb),.45),inset 0 0 44px rgba(var(--amber-rgb),.4)}
-  body[data-state="listening"] .orb{background:radial-gradient(circle at 50% 42%,rgba(var(--amber-rgb),.22),rgba(var(--amber-rgb),.05) 46%,transparent 62%)}
-  body[data-state="thinking"] .orb::after{animation-duration:3.2s}
-  body[data-state="thinking"] .orb::before{animation-duration:1.4s}
-  body[data-state="speaking"] .orb::before{animation:orbPulse 1.6s ease-in-out infinite}
-
-  /* ---- transcript / composer ---- */
-  .dock{width:min(760px,92vw);margin:0 auto 18px;display:flex;flex-direction:column;gap:10px}
-  .transcript{
-    max-height:26vh;overflow:auto;display:flex;flex-direction:column;gap:8px;
-    padding:2px 2px 2px;scrollbar-width:thin;scrollbar-color:rgba(var(--cyan-rgb),.35) transparent;
-  }
-  .transcript::-webkit-scrollbar{width:6px}
-  .transcript::-webkit-scrollbar-thumb{background:rgba(var(--cyan-rgb),.3);border-radius:3px}
-  .msg{font-size:13.5px;line-height:1.5;padding:9px 13px;border-radius:11px;max-width:82%;
-    border:1px solid var(--line-soft);background:var(--panel);backdrop-filter:blur(7px);white-space:pre-wrap;word-break:break-word}
-  .msg.user{align-self:flex-end;border-color:rgba(var(--amber-rgb),.28);
-    background:linear-gradient(180deg,rgba(var(--amber-rgb),.08),rgba(var(--amber-rgb),.02));color:#ffe9c6}
-  .msg.jarvis{align-self:flex-start;color:#dff4fb}
-  .msg .who{font-family:var(--mono);font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-dim);display:block;margin-bottom:3px}
-  .msg.err{border-color:rgba(255,93,108,.4);color:#ffd0d6}
-
-  .composer{display:flex;gap:9px;align-items:center;
-    border:1px solid var(--line);border-radius:13px;padding:7px 8px 7px 14px;
-    background:var(--panel);backdrop-filter:blur(9px)}
-  .composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);
-    font-family:var(--sans);font-size:14.5px}
-  .composer input::placeholder{color:var(--ink-dim)}
-  .mic{width:40px;height:40px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
-    border:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--cyan-rgb),.1),transparent);
-    color:var(--ink);padding:0;cursor:pointer;transition:.15s}
-  .mic:hover{border-color:rgba(var(--cyan-rgb),.5)}
-  .mic.live{border-color:rgba(var(--amber-rgb),.7);background:rgba(var(--amber-rgb),.12);
-    box-shadow:0 0 18px rgba(var(--amber-rgb),.3)}
-  .mic svg{width:18px;height:18px}
-  .send{flex:0 0 auto}
-
-  .presets{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
-  .chip{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-dim);
-    border:1px solid var(--line-soft);background:rgba(var(--cyan-rgb),.03);
-    padding:6px 11px;border-radius:20px;cursor:pointer;transition:.15s;white-space:nowrap}
-  .chip:hover{color:#dff4fb;border-color:rgba(var(--cyan-rgb),.4)}
-  .chip b{color:rgba(var(--amber-rgb),.9);font-weight:600}
-
-  /* ---- memory HUD (stats panel, shown in memory view) ---- */
-  .memhud{position:fixed;left:18px;top:74px;z-index:3;width:230px;
-    font-family:var(--mono);opacity:0;visibility:hidden;transform:translateX(-14px);transition:.4s;pointer-events:none}
-  body.memoryview .memhud{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-  .memhud .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);
-    backdrop-filter:blur(8px);padding:13px 14px;margin-bottom:10px}
-  .memhud h4{margin:0 0 9px;font-size:9.5px;letter-spacing:.28em;color:var(--ink-dim);font-weight:600;text-transform:uppercase}
-  .stat{display:flex;justify-content:space-between;font-size:12px;margin:5px 0;color:#cfeefb}
-  .stat b{color:var(--cyan);font-weight:600}
-  .topics{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
-  .tp{font-family:var(--mono);font-size:9.5px;padding:3px 7px;border-radius:12px;border:1px solid var(--line-soft);
-    background:transparent;color:var(--ink-dim);cursor:pointer;transition:.14s}
-  .tp:hover,.tp.hot{color:#04121a;background:var(--cyan);border-color:var(--cyan)}
-  .memsearch{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--ink);
-    font-family:var(--mono);font-size:12px;border-radius:9px;padding:8px 10px;outline:0}
-  .memsearch::placeholder{color:var(--ink-dim)}
-  .tinybtn{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--ink-dim);background:transparent;border:1px solid var(--line-soft);border-radius:7px;
-    padding:6px 9px;cursor:pointer;transition:.15s;width:100%;margin-top:8px}
-  .tinybtn:hover{color:#ffd0d6;border-color:rgba(255,93,108,.4)}
-
-  /* ---- floating memory tooltip (follows cursor over a node) ---- */
-  #memtip{position:fixed;z-index:6;max-width:280px;pointer-events:none;opacity:0;transition:opacity .12s;
-    font-family:var(--mono);transform:translate(-50%,-115%)}
-  #memtip .box{border:1px solid rgba(var(--cyan-rgb),.5);border-radius:10px;
-    background:rgba(4,12,20,.92);backdrop-filter:blur(6px);padding:9px 12px;
-    box-shadow:0 0 26px rgba(var(--cyan-rgb),.2)}
-  #memtip .who{font-size:8.5px;letter-spacing:.24em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:4px}
-  #memtip .txt{font-size:12px;line-height:1.5;color:#e8fbff;white-space:pre-wrap}
-  #memtip .meta{font-size:9px;color:var(--ink-dim);margin-top:5px}
-
-  /* ---- modal (settings) ---- */
-  .scrim{position:fixed;inset:0;z-index:10;background:rgba(2,6,10,.72);backdrop-filter:blur(4px);
-    display:none;align-items:center;justify-content:center;padding:20px}
-  .scrim.open{display:flex}
-  .modal{width:min(480px,94vw);max-height:90vh;overflow:auto;border:1px solid var(--line);
-    border-radius:16px;background:linear-gradient(180deg,rgba(8,18,28,.96),rgba(5,11,18,.98));
-    padding:22px;box-shadow:0 0 60px rgba(var(--cyan-rgb),.12)}
-  .modal h3{margin:0 0 4px;font-family:var(--mono);letter-spacing:.2em;font-size:14px;color:#eafaff}
-  .modal p.sub{margin:0 0 18px;font-size:12px;color:var(--ink-dim)}
-  .field{margin-bottom:15px}
-  .field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;
-    text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px}
-  .field input,.field select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);
-    color:var(--ink);font-family:var(--mono);font-size:13px;border-radius:9px;padding:10px 11px;outline:0}
-  .field input:focus,.field select:focus{border-color:rgba(var(--cyan-rgb),.55)}
-  .field .hint{font-size:11px;color:var(--ink-dim);margin-top:6px;line-height:1.5}
-  .field .hint.warn{color:rgba(var(--amber-rgb),.85)}
-  .row{display:flex;gap:10px;align-items:center}
-  .row .field{flex:1}
-  .switch{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#cfeefb;cursor:pointer}
-  .switch input{width:auto}
-  .field .switch{display:flex;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:12.5px;color:#cfeefb;margin-bottom:0}
-  .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
-  .btn{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
-    padding:10px 16px;border-radius:9px;cursor:pointer;border:1px solid var(--line);
-    background:linear-gradient(180deg,rgba(var(--cyan-rgb),.12),rgba(var(--cyan-rgb),.03));color:#eafaff}
-  .btn.ghost{background:transparent;color:var(--ink-dim)}
-  .btn:hover{border-color:rgba(var(--cyan-rgb),.6)}
-
-  .toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:9;
-    font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:#eafaff;
-    border:1px solid var(--line);background:rgba(6,16,24,.92);padding:10px 16px;border-radius:10px;
-    opacity:0;transition:.3s;pointer-events:none;width:max-content;max-width:min(560px,88vw);text-align:center;line-height:1.55}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  .corner{position:fixed;width:26px;height:26px;border:1px solid var(--line);z-index:1;pointer-events:none;opacity:.6}
-  .corner.tl{top:10px;left:10px;border-right:0;border-bottom:0}
-  .corner.tr{top:10px;right:10px;border-left:0;border-bottom:0}
-  .corner.bl{bottom:10px;left:10px;border-right:0;border-top:0}
-  .corner.br{bottom:10px;right:10px;border-left:0;border-top:0}
-
-  /* ---- shared small bits ---- */
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  :focus{outline:none}
-  :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-  .orb:focus-visible{outline-offset:6px}
-  .btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.mic:focus-visible{box-shadow:0 0 0 1px var(--amber)}
-  .field input:focus-visible,.field select:focus-visible,.memsearch:focus-visible{outline:0;border-color:rgba(var(--amber-rgb),.7)}
-  code{font-family:var(--mono);font-size:.92em;color:#eafaff;background:rgba(var(--cyan-rgb),.08);
-    border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px}
-  a{color:var(--cyan)}
-
-  /* ---- first-run welcome (empty transcript) ---- */
-  .welcome{border:1px solid var(--line);border-radius:13px;background:var(--panel);backdrop-filter:blur(8px);
-    padding:14px 16px;font-size:13px;line-height:1.6;color:#cfeefb}
-  .welcome h2{margin:0 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;
-    color:var(--ink-dim);font-weight:600}
-  .welcome p{margin:0}
-  .welcome p+p{margin-top:6px;color:var(--ink-dim);font-size:12px}
-
-  /* ---- credit line ---- */
-  .credit{text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-dim);margin:0}
-  .credit a{color:var(--ink-dim);text-decoration:none;border-bottom:1px solid rgba(var(--cyan-rgb),.25);transition:.15s}
-  .credit a:hover{color:#eafaff;border-bottom-color:var(--cyan)}
-  .credit span{opacity:.5;margin:0 6px}
-
-  .btn:disabled{opacity:.5;cursor:default}
-  body[data-state="thinking"] #send{opacity:.55;cursor:progress}
-
-  @media (max-width:560px){
-    .topbar{gap:8px;padding:12px 12px}
-    .brand{letter-spacing:.3em}
-    .brand b{font-size:16px}
-    .brand small{display:none}
-    .iconbtn{padding:7px 9px;font-size:10px;letter-spacing:.12em}
-    .status #statusText{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-    .transcript{max-height:30vh}
-    .welcome{padding:11px 13px;font-size:12.5px;line-height:1.55}
-    .row{flex-direction:column;align-items:stretch;gap:0}
-    .modal{padding:18px}
-    .dock{margin-bottom:12px;gap:8px}
-    .composer input{font-size:16px} /* 16px stops iOS zooming on focus */
-    .corner{display:none}
-    /* memory view on phones: the HUD becomes a bottom sheet in place of the dock */
-    .memhud{left:12px;right:12px;top:auto;bottom:12px;width:auto;transform:translateY(14px)}
-    .memhud .card{margin-bottom:8px;padding:11px 12px}
-    .memhud .card:first-child{display:flex;gap:14px;justify-content:space-between}
-    .memhud .card:first-child h4{display:none}
-    .memhud .stat{margin:0;gap:6px}
-    .topics{max-height:64px;overflow:auto}
-    body.memoryview .dock{display:none}
-    body.memoryview .orb-wrap{transform:scale(.55) translateY(-18vh)}
-    .toast{top:58px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  }
-</style>
+<link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./site.css" />
+<link rel="stylesheet" href="./app.css" />
+<script src="./memory.js" defer></script>
+<script src="./demo.js" defer></script>
+<script src="./graph.js" defer></script>
+<script src="./app.js" defer></script>
 </head>
 <body data-state="idle" data-mode="talk">
-  <canvas id="stage" aria-hidden="true"></canvas>
-  <div class="corner tl" aria-hidden="true"></div><div class="corner tr" aria-hidden="true"></div>
-  <div class="corner bl" aria-hidden="true"></div><div class="corner br" aria-hidden="true"></div>
+  <canvas id="stage" tabindex="0" role="img" aria-label="Memory graph. Arrow keys turn it, plus and minus zoom, 0 resets the view. Press M for the same memories as a list."></canvas>
+  <div id="labels" aria-hidden="true"></div>
 
-  <div class="shell">
-    <!-- top bar -->
-    <header class="topbar">
-      <h1 class="brand"><b>JARVIS</b><small>MK II · MEMORY CORE</small></h1>
-      <div class="grow"></div>
-      <div class="seg" role="group" aria-label="Mode">
-        <button type="button" class="iconbtn on" id="mTalk" aria-pressed="true" title="Talk: have a conversation">Talk</button>
-        <button type="button" class="iconbtn" id="mBuild" aria-pressed="false" title="Build: have Claude Code edit a project">Build</button>
-      </div>
-      <button type="button" class="iconbtn" id="memToggle" aria-pressed="false" title="Memory graph (M)">Memory</button>
-      <button type="button" class="iconbtn" id="settingsBtn" title="Settings" aria-label="Settings" aria-haspopup="dialog">⚙</button>
-      <div class="status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="statusText">Online</span></div>
-    </header>
-
-    <!-- center orb -->
-    <main class="center">
-      <div class="orb-wrap">
-        <button type="button" class="orb" id="orb" title="Click or press Space to talk">
-          <span class="ring2" aria-hidden="true"></span>
-          <span class="cta" id="orbCta">TAP · SPACE<br>TO SPEAK</span>
-        </button>
-      </div>
-    </main>
-
-    <!-- dock -->
-    <section class="dock" aria-label="Conversation">
-      <div class="transcript" id="transcript" aria-live="polite">
-        <div class="welcome" id="welcome">
-          <h2>Welcome</h2>
-          <p>Talk to JARVIS and hear it answer. Every exchange becomes a glowing node in its memory graph, linked to related ideas. Press <b>M</b> to see it.</p>
-          <p>It runs on your Claude subscription through a small local bridge, no API key needed. <a href="./about#run">Set it up in two minutes</a>.</p>
-        </div>
-      </div>
-      <form class="composer" id="composer" autocomplete="off">
-        <label for="input" class="sr-only">Message JARVIS</label>
-        <input id="input" name="message" enterkeyhint="send" placeholder="Speak, or type a command…" />
-        <button type="button" class="mic" id="mic" aria-label="Toggle listening (Space)" title="Toggle listening (Space)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-            <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><line x1="12" y1="17" x2="12" y2="21"/>
-          </svg>
-        </button>
-        <button type="submit" class="iconbtn send" id="send">Send</button>
-      </form>
-      <div class="presets" id="presets"></div>
-      <p class="credit">Built by <a href="https://idontreallyknow-20.github.io/" rel="author">Joseph Leung</a><span aria-hidden="true">·</span><a href="./about">About</a><span aria-hidden="true">·</span><a href="https://github.com/idontreallyknow-20/jarvis" rel="noopener">Source</a></p>
-    </section>
-  </div>
-
-  <!-- memory stats HUD -->
-  <aside class="memhud" id="memhud" aria-label="Memory core">
-    <div class="card">
-      <h4>Memory Core</h4>
-      <div class="stat"><span>Memories</span><b id="stNodes">0</b></div>
-      <div class="stat"><span>Connections</span><b id="stLinks">0</b></div>
-      <div class="stat"><span>Density</span><b id="stDensity">0.0%</b></div>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="JARVIS home">JARVIS</a>
+    <div class="modes" role="group" aria-label="Mode">
+      <button type="button" class="tab" id="mTalk" aria-pressed="true" title="Have a conversation">Talk</button>
+      <button type="button" class="tab" id="mBuild" aria-pressed="false" title="Have Claude Code edit a project on your computer">Build</button>
     </div>
-    <div class="card">
-      <h4>Recall</h4>
+    <button type="button" class="tab" id="memToggle" aria-pressed="false" aria-controls="memhud" title="Search and read memories (M)">Memory</button>
+    <button type="button" class="tab" id="settingsBtn" aria-haspopup="dialog">Settings</button>
+  </header>
+
+  <button type="button" id="orb" title="Press Space to talk"><span id="orbCta">Tap to talk</span></button>
+  <p class="sr-only" id="statusText" role="status"></p>
+
+  <main class="dock" id="dock">
+    <div class="intro">
+      <h1>JARVIS is a voice assistant with a memory you can see</h1>
+      <p id="introText">Everything said becomes a point in this graph, joined to the memories it shares words with. Turn it, open one, or ask about it.</p>
+    </div>
+    <div class="transcript" id="transcript" role="log" aria-label="Conversation" tabindex="-1"></div>
+    <div class="presets" id="presets" role="group" aria-label="Things to try"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <label for="input" class="sr-only">Message JARVIS</label>
+      <input id="input" name="message" enterkeyhint="send" placeholder="Say or type something" />
+      <button type="button" id="mic" aria-label="Talk (Space)" title="Talk (Space)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+      </button>
+      <button type="submit" id="send">Send</button>
+    </form>
+    <div class="brain">
+      <p id="brainText"><strong>Demo.</strong> Sample memories and a word search, not an AI model. Nothing is saved.</p>
+      <button type="button" class="btn" id="connectBtn" aria-haspopup="dialog">Connect Claude</button>
+    </div>
+    <p class="credit"><span>Built by <a href="https://idontreallyknow-20.github.io/" rel="author">Joseph Leung</a></span><a href="./about">About</a><a href="https://github.com/idontreallyknow-20/jarvis" rel="noopener">Source</a><button type="button" class="linkbtn" id="voiceToggle" aria-pressed="true">Voice on</button></p>
+  </main>
+
+  <ul class="key" aria-label="How to read the graph">
+    <li><span class="mark u"></span>You said</li>
+    <li><span class="mark j"></span>JARVIS said</li>
+    <li><i></i>Shared words</li>
+    <li><i class="seq"></i>Said next</li>
+  </ul>
+
+  <aside class="panel" id="memhud" aria-labelledby="memTitle">
+    <header><h2 id="memTitle" tabindex="-1">Memory</h2><button type="button" class="tab" id="memClose">Close</button></header>
+    <div class="pane" id="paneAll">
+      <p class="count" id="memCount"></p>
       <label for="memSearch" class="sr-only">Search memory</label>
-      <input class="memsearch" id="memSearch" type="search" placeholder="search memory…" />
-      <button type="button" class="tinybtn" id="wipeMem">Purge memory core</button>
+      <input class="search" id="memSearch" type="search" placeholder="Search memory" />
+      <div class="words" id="topicCloud" role="group" aria-label="Words that come up most"></div>
+      <ul class="list" id="memList"></ul>
+      <button type="button" class="btn quiet" id="wipeMem">Delete all memories</button>
     </div>
-    <div class="card">
-      <h4>Active Threads</h4>
-      <div class="topics" id="topicCloud"></div>
+    <div class="pane" id="paneOne" hidden>
+      <p class="said" id="oneWho"></p>
+      <p class="full" id="oneText"></p>
+      <h3 id="oneCount"></h3>
+      <ul class="list" id="oneLinks"></ul>
+      <button type="button" class="btn quiet" id="oneBack">All memories</button>
     </div>
   </aside>
 
-  <!-- node tooltip -->
-  <div id="memtip" aria-hidden="true"><div class="box"><div class="who" id="tipWho"></div><div class="txt" id="tipTxt"></div><div class="meta" id="tipMeta"></div></div></div>
+  <div id="memtip" aria-hidden="true"></div>
 
-  <!-- settings -->
-  <div class="scrim" id="scrim">
-    <form class="modal" id="cfgForm" role="dialog" aria-modal="true" aria-labelledby="cfgTitle" autocomplete="off">
-      <h3 id="cfgTitle">JARVIS · Configuration</h3>
-      <p class="sub">Settings live only in this browser. Nothing is sent anywhere except the requests you make.</p>
+  <dialog id="connect" aria-labelledby="conTitle">
+    <h2 id="conTitle">Connect Claude</h2>
+    <p>The demo only searches words. With Claude behind it, JARVIS holds a real conversation and keeps the memories in this browser. Pick one.</p>
+    <section>
+      <h3>With a Claude Pro or Max plan</h3>
+      <p>Needs a computer with Node 18+ and <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a>, signed in. Run this in a terminal, leave it open, then press Connect. No API key.</p>
+      <div class="cmdrow"><pre class="cmd" tabindex="0"><code id="conCmd">git clone https://github.com/idontreallyknow-20/jarvis
+cd jarvis
+node bridge/server.mjs</code></pre><button type="button" class="linkbtn" id="conCopy">Copy</button></div>
+      <button type="button" class="btn" id="conBridge">Connect</button>
+      <p class="say" id="conSay" role="status"></p>
+    </section>
+    <section>
+      <form id="conKeyForm" autocomplete="off">
+        <h3><label for="conKey">With an Anthropic API key</label></h3>
+        <p>Talk only, billed to your key. The key is stored in this browser and sent only to api.anthropic.com. Use one with a spending limit.</p>
+        <div class="keyrow"><input id="conKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-" /><button type="submit" class="btn">Use this key</button></div>
+        <p class="say bad" id="conKeySay" role="status"></p>
+      </form>
+    </section>
+    <div class="actions"><button type="button" class="btn quiet" id="conDemo">Show the demo</button><button type="button" class="btn quiet" id="conClose">Close</button></div>
+  </dialog>
 
+  <dialog id="settings" aria-labelledby="cfgTitle">
+    <form id="cfgForm" autocomplete="off">
+      <h2 id="cfgTitle">Settings</h2>
+      <p>Saved only in this browser. Nothing is sent anywhere except the requests you make.</p>
       <div class="field">
-        <label for="cfgBrain">Talk brain</label>
+        <label for="cfgBrain">Talk through</label>
         <select id="cfgBrain">
           <option value="local">Local Claude (no API key)</option>
           <option value="api">Anthropic API key</option>
         </select>
-        <div class="hint">“Local Claude” runs through the bridge (start it with <code>node bridge/server.mjs</code>) using your Claude subscription: no key, no per-token billing. Pick “Anthropic API key” only if you have a console.anthropic.com key.</div>
+        <p class="hint">Local Claude uses your Claude subscription through the bridge, started with <code>node bridge/server.mjs</code>.</p>
       </div>
-
       <div class="field">
-        <label for="cfgKey">Anthropic API key <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
-        <input id="cfgKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…  (only for the API-key brain)" />
-        <div class="hint warn">Only needed if Talk brain is “Anthropic API key”. It's stored in this browser's localStorage, so anyone with access to this browser can read it. Use a scoped key.</div>
+        <label for="cfgKey">Anthropic API key (optional)</label>
+        <input id="cfgKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-" />
+        <p class="hint">Kept in this browser's local storage, so anyone who can use this browser can read it. Use one with a spending limit.</p>
       </div>
-
       <div class="row">
         <div class="field">
           <label for="cfgModel">Model</label>
@@ -482,727 +211,28 @@
           </select>
         </div>
         <div class="field">
-          <label for="cfgBridge">Bridge URL</label>
+          <label for="cfgBridge">Bridge address</label>
           <input id="cfgBridge" type="url" spellcheck="false" placeholder="http://localhost:8787" />
         </div>
       </div>
-
       <div class="field">
         <label for="cfgVoice">Voice</label>
         <select id="cfgVoice"><option value="">System default</option></select>
-        <label class="switch" style="margin-top:10px"><input type="checkbox" id="cfgSpeak" checked/> Read replies aloud</label>
+        <label class="switch"><input type="checkbox" id="cfgSpeak" checked />Read replies aloud</label>
       </div>
-
       <div class="actions">
-        <button type="button" class="btn ghost" id="cfgClose">Close</button>
+        <button type="button" class="btn quiet" id="cfgClose">Cancel</button>
         <button type="submit" class="btn" id="cfgSave">Save</button>
       </div>
     </form>
-  </div>
+  </dialog>
 
-  <noscript><p style="position:fixed;inset:auto 0 40%;text-align:center;color:#bfe9f7;font-family:system-ui">JARVIS needs JavaScript to run. <a href="./about" style="color:#38e0ff">Read what it is</a>.</p></noscript>
+  <noscript>
+    <style>.composer,.topbar .tab,.modes,#orb,.brain,.key,#stage,#voiceToggle{display:none!important}</style>
+    <div class="nojs"><img src="./jarvis-memory-graph.webp" width="1600" height="800" alt="The JARVIS memory graph: memories as points in space, joined by lines, around a central dial." /></div>
+    <p style="position:relative;z-index:9;padding:70px 24px 0;margin:0">JARVIS needs JavaScript to run. <a href="./about">Read what it does</a>.</p>
+  </noscript>
 
-  <div class="toast" id="toast"></div>
-
-<script>
-"use strict";
-/* ================================================================
-   0. tiny helpers + persistent store
-   ================================================================ */
-const $  = (s,r=document)=>r.querySelector(s);
-const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const now=()=>Date.now();
-const uid=()=>Math.random().toString(36).slice(2,9)+now().toString(36).slice(-4);
-
-const LS = {
-  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch{ return d;} },
-  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} }
-};
-
-const DEFAULT_BRIDGE = "http://localhost:8787";
-const store = {
-  cfg: { key:"", brain:"local", model:"claude-opus-5", bridge:DEFAULT_BRIDGE, speak:true, voice:"", bridgeSeen:false, ...LS.get("jarvis.cfg",{}) },
-  memories: LS.get("jarvis.memories",[]),   // {id,text,role,topics[],ts}
-  links: LS.get("jarvis.links",[]),         // {a,b,strength}
-  chat: LS.get("jarvis.chat",[]),           // {role:'user'|'assistant', content}
-  saveCfg(){ LS.set("jarvis.cfg",this.cfg); },
-  saveMem(){ LS.set("jarvis.memories",this.memories); LS.set("jarvis.links",this.links); },
-  saveChat(){ LS.set("jarvis.chat",this.chat.slice(-40)); }
-};
-
-const toast=(()=>{ const el=$("#toast"); let t; return (msg,ms=2600)=>{ el.textContent=msg; el.classList.add("show"); clearTimeout(t); t=setTimeout(()=>el.classList.remove("show"),ms); }; })();
-
-/* ================================================================
-   1. topic extraction — turns raw text into a few "threads"
-      (deterministic, offline; drives how memories link up)
-   ================================================================ */
-const STOP = new Set(("the a an and or but if then else of to in on at for with without from by as is are was were be been being this that these those it its i you he she we they them us my your our their me him her do does did done have has had will would can could should may might must not no yes so just now here there what when where why how which who whom whose about into over under again more most some any all each every few many much such only own same than too very s t can't don't im i'm ok okay hey hi hello please thanks thank get got make made go going want need know think like really".split(" ")));
-function extractTopics(text, max=5){
-  const words=(text||"").toLowerCase().replace(/[^a-z0-9\s'-]/g," ").split(/\s+/).filter(Boolean);
-  const freq=new Map();
-  for(const w of words){
-    const t=w.replace(/^'+|'+$/g,"");
-    if(t.length<3||STOP.has(t)||/^\d+$/.test(t)) continue;
-    freq.set(t,(freq.get(t)||0)+1);
-  }
-  // capitalised words in the original often name entities — weight them up
-  for(const m of (text||"").matchAll(/\b([A-Z][a-zA-Z]{2,})\b/g)){
-    const t=m[1].toLowerCase(); if(STOP.has(t))continue;
-    freq.set(t,(freq.get(t)||0)+2);
-  }
-  return [...freq.entries()].sort((a,b)=>b[1]-a[1]).slice(0,max).map(e=>e[0]);
-}
-
-/* ================================================================
-   2. THE MEMORY GRAPH — holographic canvas engine
-      Public API used by the app:
-        Graph.init(canvas)
-        Graph.load(memories, links)
-        Graph.addMemory(mem)      -> spawns a node + draws links w/ pulses
-        Graph.setState(name)      -> 'idle'|'listening'|'thinking'|'speaking'
-        Graph.setExposure(0..1)   -> ambient(≈.45) vs full memory view(1)
-        Graph.pulseFrom(id)       -> ripple a recall pulse outward
-        Graph.highlight(term)     -> dim non-matching nodes
-        Graph.stats()             -> {nodes,links,density,topics[]}
-   ================================================================ */
-const Graph = (()=>{
-  let cv, ctx, W=0, H=0, cx=0, cy=0, dpr=1, glowCyan, glowAmber, bgLayer=null, orbEl=null;
-  const nodes=[];               // {id, memId, x,y,vx,vy, r, role, topics, text, ts, born, heat, deg}
-  const links=[];               // {a,b, strength, born, pulse}  pulse:-1 idle else 0..1 travelling
-  const byId=new Map();
-  let state="idle", exposure=0.5, targetExp=0.5, hoverNode=null, focusNode=null;
-  let mouseX=-1, mouseY=-1, term="", tick=0;
-  const R_CORE=118, R_MAX=()=>Math.min(W,H)*0.62;
-  const PHYS_CAP=260;
-  const CY="56,224,255", AM="255,181,74";
-
-  /* --- pre-rendered soft glow sprites (fast bloom, no per-node shadowBlur) --- */
-  function makeGlow(rgb){
-    const s=128, c=document.createElement("canvas"); c.width=c.height=s;
-    const g=c.getContext("2d");
-    const rg=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
-    rg.addColorStop(0,`rgba(${rgb},.95)`);
-    rg.addColorStop(.22,`rgba(${rgb},.55)`);
-    rg.addColorStop(.55,`rgba(${rgb},.14)`);
-    rg.addColorStop(1,`rgba(${rgb},0)`);
-    g.fillStyle=rg; g.fillRect(0,0,s,s);
-    return c;
-  }
-
-  function init(canvas){
-    cv=canvas; ctx=cv.getContext("2d"); orbEl=document.getElementById("orb");
-    glowCyan=makeGlow(CY); glowAmber=makeGlow(AM);
-    resize(); window.addEventListener("resize",resize,{passive:true});
-    cv.addEventListener("pointermove",e=>{ mouseX=e.clientX; mouseY=e.clientY; },{passive:true});
-    cv.addEventListener("pointerleave",()=>{ mouseX=mouseY=-1; },{passive:true});
-    cv.addEventListener("pointerdown",e=>{ mouseX=e.clientX; mouseY=e.clientY; hoverNode=pickHover(); onClick(); });
-    requestAnimationFrame(loop);
-  }
-  function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);
-    W=window.innerWidth; H=window.innerHeight;
-    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
-    cv.style.width=W+"px"; cv.style.height=H+"px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    cx=W/2; cy=H/2; followOrb(1);
-    bgLayer=null;
-  }
-  function paintBgLayer(){
-    const c=document.createElement("canvas"); c.width=cv.width; c.height=cv.height;
-    const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
-    g.fillStyle="#04070c"; g.fillRect(0,0,W,H);
-    const rg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7);
-    rg.addColorStop(0,"rgba(10,26,40,.55)"); rg.addColorStop(.5,"rgba(6,14,22,.25)"); rg.addColorStop(1,"rgba(2,4,8,0)");
-    g.fillStyle=rg; g.fillRect(0,0,W,H);
-    return c;
-  }
-
-  function load(mems,lnks){
-    nodes.length=0; links.length=0; byId.clear();
-    (mems||[]).forEach(m=>spawn(m,true));
-    (lnks||[]).forEach(l=>{ if(byId.has(l.a)&&byId.has(l.b)) links.push({a:l.a,b:l.b,strength:l.strength||1,born:1,pulse:-1}); });
-    recomputeDegrees();
-  }
-
-  function spawn(m, instant=false){
-    const ang=Math.random()*Math.PI*2, rad=R_CORE+40+Math.random()*140;
-    const n={ id:m.id, memId:m.id, text:m.text, role:m.role||"user", topics:m.topics||[], ts:m.ts||now(),
-      x:Math.cos(ang)*rad, y:Math.sin(ang)*rad, vx:0, vy:0, r:5, born:instant?1:0, heat:instant?0:1, deg:0 };
-    nodes.push(n); byId.set(n.id,n);
-    return n;
-  }
-
-  function addMemory(m){
-    const n=spawn(m,false);
-    // link to the most topically-related recent memories + the immediate predecessor
-    const cand=nodes.filter(o=>o!==n);
-    const scored=cand.map(o=>({o,s:shared(n.topics,o.topics)})).filter(x=>x.s>0)
-                     .sort((a,b)=>b.s-a.s).slice(0,4);
-    const newLinks=[];
-    for(const {o,s} of scored){ newLinks.push(addLink(n.id,o.id,s)); }
-    if(nodes.length>=2){ const prev=nodes[nodes.length-2]; if(prev!==n) newLinks.push(addLink(n.id,prev.id,0.5)); }
-    // choreograph: node pops in, links draw on, a recall pulse rides each link
-    newLinks.forEach(l=>{ if(l){ l.born=0; l.pulse=0; } });
-    recomputeDegrees();
-    return n;
-  }
-
-  function addLink(a,b,strength){
-    if(a===b) return null;
-    let l=links.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
-    if(l){ l.strength=Math.max(l.strength,strength); l.pulse=0; return l; }
-    l={a,b,strength,born:0,pulse:-1}; links.push(l); return l;
-  }
-  const shared=(A,B)=>{ if(!A||!B) return 0; const set=new Set(A); let n=0; for(const t of B) if(set.has(t)) n++; return n; };
-  function recomputeDegrees(){ nodes.forEach(n=>n.deg=0); links.forEach(l=>{ const a=byId.get(l.a),b=byId.get(l.b); if(a)a.deg++; if(b)b.deg++; }); }
-  // regenerate every link from topics + adjacency (migration / repair)
-  function relinkAll(){
-    links.length=0;
-    for(let i=0;i<nodes.length;i++){
-      const n=nodes[i];
-      nodes.slice(0,i).map(o=>({o,s:shared(n.topics,o.topics)})).filter(x=>x.s>0)
-        .sort((a,b)=>b.s-a.s).slice(0,4).forEach(({o,s})=>addLink(n.id,o.id,s));
-      if(i>0) addLink(n.id,nodes[i-1].id,0.5);
-    }
-    links.forEach(l=>l.born=1); recomputeDegrees();
-  }
-  const exportLinks=()=>links.map(l=>({a:l.a,b:l.b,strength:l.strength}));
-
-  function setState(s){ state=s; if(s==="thinking"||s==="speaking") pulseCore(); }
-  function setExposure(v){ targetExp=v; }
-  function pulseFrom(id){ links.forEach(l=>{ if(l.a===id||l.b===id) l.pulse=0; }); const n=byId.get(id); if(n) n.heat=1; }
-  function pulseCore(){ // ripple from the core outward across a few links
-    links.sort(()=>Math.random()-0.5).slice(0,10).forEach(l=>l.pulse=0);
-  }
-  function highlight(t){ term=(t||"").trim().toLowerCase(); }
-  function focus(id){ focusNode=byId.get(id)||null; if(focusNode) focusNode.heat=1; }
-
-  function stats(){
-    const topics=new Map();
-    nodes.forEach(n=>n.topics.forEach(t=>topics.set(t,(topics.get(t)||0)+1)));
-    const top=[...topics.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(e=>e[0]);
-    const maxL=nodes.length*(nodes.length-1)/2;
-    return { nodes:nodes.length, links:links.length, density: maxL? (links.length/maxL):0, topics:top };
-  }
-
-  /* --- physics: gentle orbit around the core, springs on links --- */
-  function physics(){
-    const n=nodes.length; if(!n) return;
-    const rmax=R_MAX();
-    const active = n<=PHYS_CAP ? nodes : nodes.slice(-PHYS_CAP);
-    // pairwise repulsion (spatial grid to stay cheap)
-    const cell=90, grid=new Map();
-    for(const a of active){ const gx=Math.floor(a.x/cell), gy=Math.floor(a.y/cell); const k=gx+"_"+gy; (grid.get(k)||grid.set(k,[]).get(k)).push(a); }
-    for(const a of active){
-      const gx=Math.floor(a.x/cell), gy=Math.floor(a.y/cell);
-      for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){
-        const bucket=grid.get((gx+ox)+"_"+(gy+oy)); if(!bucket)continue;
-        for(const b of bucket){ if(b===a)continue;
-          let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy||0.01;
-          if(d2<9000){ const f=520/d2; const d=Math.sqrt(d2); a.vx+=dx/d*f; a.vy+=dy/d*f; }
-        }
-      }
-    }
-    // springs
-    for(const l of links){ const a=byId.get(l.a), b=byId.get(l.b); if(!a||!b)continue;
-      let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.01;
-      const rest=120+ (2-Math.min(l.strength,2))*30;
-      const f=(d-rest)*0.0016*l.strength;
-      const ux=dx/d, uy=dy/d;
-      a.vx+=ux*f; a.vy+=uy*f; b.vx-=ux*f; b.vy-=uy*f;
-    }
-    // core exclusion + outer tether, damping, integrate
-    for(const a of active){
-      const d=Math.hypot(a.x,a.y)||0.01, ux=a.x/d, uy=a.y/d;
-      if(d<R_CORE){ const f=(R_CORE-d)*0.04; a.vx+=ux*f; a.vy+=uy*f; }
-      if(d>rmax){ const f=(d-rmax)*0.006; a.vx-=ux*f; a.vy-=uy*f; }
-      // slow idle swirl so the field feels alive
-      a.vx+=-uy*0.02; a.vy+=ux*0.02;
-      a.vx*=0.86; a.vy*=0.86;
-      const sp=Math.hypot(a.vx,a.vy); if(sp>6){ a.vx*=6/sp; a.vy*=6/sp; }
-      a.x+=a.vx; a.y+=a.vy;
-    }
-  }
-
-  function pickHover(){
-    if(mouseX<0||exposure<0.6) return null;
-    const wx=mouseX-cx, wy=mouseY-cy; let best=null, bd=26*26;
-    for(const nd of nodes){ const dx=nd.x-wx, dy=nd.y-wy, d2=dx*dx+dy*dy; if(d2<bd){ bd=d2; best=nd; } }
-    return best;
-  }
-
-  function drawBackground(){
-    if(!bgLayer) bgLayer=paintBgLayer();
-    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(bgLayer,0,0); ctx.restore();
-    // drifting dot grid
-    ctx.save(); ctx.globalAlpha=0.5*exposure+0.12; ctx.fillStyle=`rgba(${CY},.05)`;
-    const gap=46, off=(tick*0.15)%gap;
-    ctx.beginPath(); for(let x=-off;x<W;x+=gap)for(let y=-off;y<H;y+=gap){ ctx.rect(x,y,1.4,1.4); } ctx.fill();
-    ctx.restore();
-    // faint scanlines
-    ctx.save(); ctx.globalAlpha=0.05*exposure; ctx.strokeStyle=`rgba(${CY},1)`; ctx.lineWidth=1;
-    ctx.beginPath(); for(let y=(tick*0.4)%4;y<H;y+=4){ ctx.moveTo(0,y); ctx.lineTo(W,y); } ctx.stroke();
-    ctx.restore();
-  }
-
-  function draw(){
-    drawBackground();
-    ctx.save(); ctx.translate(cx,cy);
-    const dim = term? 0.14 : 1;
-
-    // ---- links (additive glow) ----
-    ctx.globalCompositeOperation="lighter";
-    for(const l of links){
-      const a=byId.get(l.a), b=byId.get(l.b); if(!a||!b)continue;
-      l.born=Math.min(1,l.born+0.05);
-      const t=l.born; const ex=b.x*t+a.x*(1-t), ey=b.y*t+a.y*(1-t);
-      const match = !term || matches(a) || matches(b);
-      const base=(0.05+Math.min(l.strength,3)*0.05)*exposure*(match?1:0.12);
-      ctx.strokeStyle=`rgba(${CY},${base})`; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(ex,ey); ctx.stroke();
-      // travelling recall pulse
-      if(l.pulse>=0){
-        l.pulse+=0.028; if(l.pulse>1){ l.pulse=-1; }
-        else{ const px=a.x+(b.x-a.x)*l.pulse, py=a.y+(b.y-a.y)*l.pulse;
-          const gl=glowCyan; const s=22; ctx.globalAlpha=(1-Math.abs(l.pulse-.5)*1.4)*exposure;
-          ctx.drawImage(gl,px-s/2,py-s/2,s,s); ctx.globalAlpha=1; }
-      }
-    }
-
-    // ---- nodes ----
-    for(const nd of nodes){
-      nd.born=Math.min(1,nd.born+0.06); nd.heat=Math.max(0,nd.heat-0.012);
-      const fresh=(now()-nd.ts)<9e5; // <15 min → warmer
-      const isAmber = nd===focusNode || nd===hoverNode || nd.heat>0.5 || fresh && nd.role==="user";
-      const match = !term || matches(nd);
-      const size = (nd.r + Math.min(nd.deg,6)*1.4) * (0.6+nd.born*0.4) * (nd===hoverNode?1.5:1);
-      const glow = (isAmber?glowAmber:glowCyan);
-      const gs = size*(5.5+nd.heat*4);
-      ctx.globalAlpha=(0.55+nd.heat*0.45)*exposure*(match?1:0.1);
-      ctx.drawImage(glow, nd.x-gs/2, nd.y-gs/2, gs, gs);
-    }
-    ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over";
-
-    // node cores + rings (crisp)
-    for(const nd of nodes){
-      const match=!term||matches(nd);
-      if(!match && term) continue;
-      const isAmber= nd===focusNode || nd===hoverNode || nd.heat>0.5;
-      const col= isAmber?AM:CY;
-      const size=(nd.r+Math.min(nd.deg,6)*1.2)*(0.6+nd.born*0.4);
-      ctx.globalAlpha=(0.85)*exposure;
-      ctx.fillStyle=`rgba(${col},.95)`;
-      ctx.beginPath(); ctx.arc(nd.x,nd.y,Math.max(1.6,size*0.34),0,7); ctx.fill();
-      if(nd===hoverNode||nd===focusNode){
-        ctx.strokeStyle=`rgba(${col},.8)`; ctx.lineWidth=1.2;
-        ctx.beginPath(); ctx.arc(nd.x,nd.y,size+7+Math.sin(tick*0.1)*1.5,0,7); ctx.stroke();
-        // reticle ticks
-        for(let i=0;i<4;i++){ const a=tick*0.02+i*Math.PI/2; const r1=size+9,r2=size+13;
-          ctx.beginPath(); ctx.moveTo(nd.x+Math.cos(a)*r1,nd.y+Math.sin(a)*r1); ctx.lineTo(nd.x+Math.cos(a)*r2,nd.y+Math.sin(a)*r2); ctx.stroke(); }
-      }
-    }
-    ctx.globalAlpha=1;
-
-    // ---- core reticle (behind the DOM orb) ----
-    drawCore();
-    ctx.restore();
-
-    drawFrameHUD();
-  }
-  const matches=(n)=> n.text.toLowerCase().includes(term) || n.topics.some(t=>t.includes(term));
-
-  function drawCore(){
-    const pulse = state==="listening"?1.4: state==="speaking"?1+Math.sin(tick*0.25)*0.4 : state==="thinking"?1.1:1;
-    ctx.save(); ctx.globalCompositeOperation="lighter";
-    const col = state==="listening"?AM:CY;
-    // concentric HUD rings
-    for(let i=0;i<3;i++){
-      const r=(R_CORE-30)+i*16, a=tick*0.006*(i%2?-1:1);
-      ctx.globalAlpha=(0.10+ (i===1?0.06:0))*(0.6+exposure*0.4)*pulse;
-      ctx.strokeStyle=`rgba(${col},1)`; ctx.lineWidth=i===1?1.4:0.8;
-      ctx.beginPath();
-      let pen=false; // dashed ring: lift the pen across each gap so segments aren't joined by chords
-      for(let s=0;s<=Math.PI*2+0.001;s+=0.06){
-        const on=(((Math.floor((s+a)/(Math.PI/6))%2)+2)%2===0);
-        if(!on){ pen=false; continue; }
-        const x=Math.cos(s)*r, y=Math.sin(s)*r;
-        if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; }
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawFrameHUD(){
-    ctx.save(); ctx.globalAlpha=0.4+exposure*0.4; ctx.strokeStyle=`rgba(${CY},.5)`; ctx.lineWidth=1;
-    // sweeping radar arc in memory view
-    if(exposure>0.7){
-      ctx.save(); ctx.translate(cx,cy); ctx.globalAlpha=0.10;
-      const a=tick*0.01; const rr=R_MAX();
-      const g=ctx.createConicGradient?ctx.createConicGradient(a,0,0):null;
-      if(g){ g.addColorStop(0,`rgba(${CY},.35)`); g.addColorStop(.08,`rgba(${CY},0)`); g.addColorStop(1,`rgba(${CY},0)`);
-        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,rr,0,7); ctx.fill(); }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  // the graph orbits the DOM orb, which sits between the top bar and the dock (not at
-  // the exact window centre) and moves in memory view, so ease the centre toward it
-  function followOrb(k){
-    const r=orbEl&&orbEl.getBoundingClientRect(); if(!r||!r.width) return;
-    cx+=(r.left+r.width/2-cx)*k; cy+=(r.top+r.height/2-cy)*k;
-  }
-  function loop(){
-    tick++;
-    followOrb(0.15);
-    exposure += (targetExp-exposure)*0.08;
-    physics();
-    hoverNode=pickHover();
-    draw();
-    updateTip();
-    requestAnimationFrame(loop);
-  }
-
-  /* tooltip DOM sync */
-  const tip=$("#memtip");
-  function updateTip(){
-    if(hoverNode && exposure>0.6){
-      tip.style.left=(hoverNode.x+cx)+"px"; tip.style.top=(hoverNode.y+cy)+"px";
-      $("#tipWho").textContent=hoverNode.role==="user"?"You said":"JARVIS";
-      $("#tipTxt").textContent=hoverNode.text.length>180?hoverNode.text.slice(0,177)+"…":hoverNode.text;
-      const ago=timeAgo(hoverNode.ts);
-      $("#tipMeta").textContent=(hoverNode.topics.slice(0,4).join(" · ")||"—")+"   "+ago;
-      tip.style.opacity=1; cv.style.cursor="pointer";
-    } else { tip.style.opacity=0; cv.style.cursor=exposure>0.6?"crosshair":"default"; }
-  }
-  function onClick(){ if(hoverNode){ focus(hoverNode.id); pulseFrom(hoverNode.id); } }
-
-  return { init, load, addMemory, relinkAll, exportLinks, setState, setExposure, pulseFrom, highlight, focus, stats, get nodeCount(){return nodes.length;} };
-})();
-
-function timeAgo(ts){ const s=(now()-ts)/1000; if(s<60)return"just now"; if(s<3600)return Math.floor(s/60)+"m ago"; if(s<86400)return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago"; }
-
-/* ================================================================
-   3. voice — Web Speech (STT) + speechSynthesis (TTS)
-   ================================================================ */
-const Voice=(()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  let rec=null, listening=false, onFinal=null;
-  if(SR){ rec=new SR(); rec.continuous=false; rec.interimResults=true; rec.lang="en-US"; }
-  function start(cb){
-    if(!rec){ toast("Voice input isn't supported in this browser. Type instead."); return false; }
-    onFinal=cb; try{ rec.start(); }catch{}; return true;
-  }
-  function stop(){ if(rec) try{ rec.stop(); }catch{} }
-  if(rec){
-    rec.onstart=()=>{ listening=true; App.setState("listening"); };
-    rec.onend=()=>{ listening=false; if(App.state==="listening") App.setState("idle"); };
-    rec.onerror=(e)=>{
-      listening=false;
-      if(e.error==="no-speech"||e.error==="aborted") return;
-      toast(e.error==="not-allowed"||e.error==="service-not-allowed"
-        ? "Microphone access is blocked. Allow it in your browser, or type instead."
-        : "Mic error: "+e.error, 4200);
-    };
-    rec.onresult=(e)=>{
-      let interim="",final="";
-      for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) final+=r[0].transcript; else interim+=r[0].transcript; }
-      $("#input").value=(final||interim).trim();
-      if(final && onFinal) onFinal(final.trim());
-    };
-  }
-  let voices=[];
-  function loadVoices(){ voices=speechSynthesis.getVoices()||[];
-    const sel=$("#cfgVoice"); const cur=store.cfg.voice;
-    sel.replaceChildren(new Option("System default",""), ...voices.map(v=>new Option(`${v.name} (${v.lang})`, v.name)));
-    sel.value=cur||"";
-  }
-  if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
-  function pickVoice(){
-    if(!voices.length) voices=speechSynthesis.getVoices()||[];
-    if(store.cfg.voice){ const v=voices.find(x=>x.name===store.cfg.voice); if(v)return v; }
-    return voices.find(v=>/daniel|arthur|george|male.*en-GB/i.test(v.name)) || voices.find(v=>/en-GB/i.test(v.lang)) || voices[0];
-  }
-  // returns true if speech was queued (the utterance then drives the state back to idle)
-  function speak(text){
-    if(!store.cfg.speak||!("speechSynthesis" in window)||!text) return false;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    const v=pickVoice(); if(v)u.voice=v; u.rate=1.02; u.pitch=0.95;
-    const done=()=>{ if(App.state==="speaking"||App.state==="thinking") App.setState("idle"); };
-    u.onstart=()=>App.setState("speaking"); u.onend=done; u.onerror=done;
-    speechSynthesis.speak(u);
-    return true;
-  }
-  function shutUp(){ if("speechSynthesis" in window) speechSynthesis.cancel(); }
-  return { start, stop, speak, shutUp, get listening(){return listening;}, get supported(){return !!rec;} };
-})();
-
-/* ================================================================
-   4. back-ends
-      Talk  → local bridge /talk   (your Claude subscription — no key)  [default]
-              or Anthropic API      (only if you have a console key)
-      Build → local bridge /build  (Claude Code edits files)
-   ================================================================ */
-const bridgeBase=()=>(store.cfg.bridge||DEFAULT_BRIDGE).replace(/\/+$/,"");
-const OFFLINE_HELP="JARVIS's brain is offline. In a terminal, run  node bridge/server.mjs  (it uses your Claude subscription, no API key). Setup guide: /about#run";
-
-// Talk through YOUR subscription — the bridge runs the `claude` CLI (no API key).
-async function askBridgeTalk(userText, history){
-  let res;
-  try{
-    res=await fetch(bridgeBase()+"/talk",{ method:"POST", headers:{"content-type":"application/json"},
-      body:JSON.stringify({ prompt:userText, history, model:store.cfg.model }) });
-  }catch(e){ document.body.dataset.bridge="offline"; throw new Error(OFFLINE_HELP); }
-  if(!res.ok){ let d=""; try{ d=(await res.json()).error||""; }catch{} throw new Error(`Bridge ${res.status}: ${d||res.statusText}`); }
-  store.cfg.bridgeSeen=true; store.saveCfg();
-  return (await res.json()).reply || "…";
-}
-
-// Talk through a console.anthropic.com API key (optional alternative).
-async function askClaude(userText, history){
-  const cfg=store.cfg;
-  if(!cfg.key){ throw new Error("No API key saved. Open Settings ⚙ and add one, or switch the Talk brain to Local Claude (no key)."); }
-  const body={
-    model:cfg.model, max_tokens:1024,
-    // spoken small talk: keep thinking light (Haiku 4.5 doesn't take the effort setting)
-    ...(/haiku/.test(cfg.model)?{}:{ output_config:{ effort:"low" } }),
-    system:"You are JARVIS, a witty, precise personal AI assistant in the spirit of Tony Stark's assistant. Replies are spoken aloud, so be concise (1–4 sentences), natural, and lightly urbane. Address the user as 'sir' occasionally but sparingly. No markdown, lists, or emoji — just spoken prose.",
-    messages:[...history.map(m=>({role:m.role,content:m.content})),{role:"user",content:userText}]
-  };
-  const res=await fetch("https://api.anthropic.com/v1/messages",{
-    method:"POST",
-    headers:{ "content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true" },
-    body:JSON.stringify(body)
-  });
-  if(!res.ok){ let d=""; try{ d=(await res.json()).error?.message||""; }catch{} throw new Error(`Anthropic ${res.status}: ${d||res.statusText}`); }
-  const data=await res.json();
-  if(data.stop_reason==="refusal") throw new Error("Claude declined to answer that one. Try rephrasing.");
-  return (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join(" ").trim() || "…";
-}
-
-// Build through the local bridge → Claude Code edits files.
-async function askBridge(prompt){
-  let res;
-  try{
-    res=await fetch(bridgeBase()+"/build",{ method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({prompt}) });
-  }catch(e){ document.body.dataset.bridge="offline"; throw new Error(OFFLINE_HELP); }
-  if(!res.ok){ let d=""; try{ d=(await res.json()).error||""; }catch{} throw new Error(`Bridge ${res.status}: ${d||res.statusText}`); }
-  store.cfg.bridgeSeen=true; store.saveCfg();
-  const data=await res.json();
-  return data.summary || data.result || "Done.";
-}
-
-/* ================================================================
-   5. THE APP — wiring, memory writes, UI state
-   ================================================================ */
-const App=(()=>{
-  let state="idle";
-  const transcriptEl=$("#transcript");
-  const isLocalPage=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-
-  function setState(s){ state=s; document.body.dataset.state=s; Graph.setState(s);
-    $("#statusText").textContent = s==="listening"?"Listening":s==="thinking"?"Thinking":s==="speaking"?"Speaking":document.body.dataset.bridge==="offline"&&store.cfg.brain!=="api"?"Bridge offline":(document.body.dataset.mode==="build"?"Build mode":"Online");
-    $("#mic").classList.toggle("live",s==="listening");
-    $("#send").disabled = s==="thinking";
-  }
-
-  function addMsg(role,text,cls=""){
-    $("#welcome")?.remove();
-    const d=document.createElement("div"); d.className="msg "+(role==="user"?"user":"jarvis")+(cls?" "+cls:"");
-    const who=document.createElement("span"); who.className="who"; who.textContent=role==="user"?"You":"JARVIS";
-    d.append(who, document.createTextNode(text));
-    transcriptEl.appendChild(d); transcriptEl.scrollTop=transcriptEl.scrollHeight;
-    return d;
-  }
-
-  // commit a memory to the core + visualize it
-  function remember(text, role){
-    const mem={ id:uid(), text, role, topics:extractTopics(text), ts:now() };
-    store.memories.push(mem);
-    Graph.addMemory(mem);
-    // Graph owns link topology after addMemory; mirror it back so the
-    // connecting lines survive a reload.
-    store.links = Graph.exportLinks();
-    store.saveMem();
-    refreshHud();
-  }
-
-  async function handle(text){
-    text=(text||"").trim(); if(!text) return;
-    if(state==="thinking"){ toast("Still working on the last one…"); return; }
-    Voice.shutUp();
-    const priorChat=store.chat.slice(-12);           // history BEFORE this turn
-    addMsg("user",text);
-    store.chat.push({role:"user",content:text});
-    remember(text,"user");
-    setState("thinking");
-    try{
-      let reply;
-      if(document.body.dataset.mode==="build")  reply=await askBridge(text);
-      else if(store.cfg.brain==="api")          reply=await askClaude(text, priorChat);
-      else                                      reply=await askBridgeTalk(text, priorChat);
-      if(document.body.dataset.mode==="build"||store.cfg.brain!=="api") delete document.body.dataset.bridge;
-      addMsg("assistant",reply);
-      store.chat.push({role:"assistant",content:reply}); store.saveChat();
-      remember(reply,"jarvis");
-      if(!Voice.speak(reply)) setState("idle");
-    }catch(err){
-      store.chat.pop();                              // keep history strictly user/assistant pairs
-      const msg=String(err.message||err);
-      addMsg("assistant",msg,"err");
-      toast(msg,5200);
-      setState("idle");
-    }
-  }
-
-  function refreshHud(){
-    const s=Graph.stats();
-    $("#stNodes").textContent=s.nodes;
-    $("#stLinks").textContent=s.links;
-    $("#stDensity").textContent=(s.density*100).toFixed(1)+"%";
-    const cloud=$("#topicCloud"); cloud.replaceChildren();
-    if(!s.topics.length){ const e=document.createElement("span"); e.className="stat"; e.textContent="Nothing yet. Say something."; cloud.appendChild(e); }
-    s.topics.forEach(t=>{ const el=document.createElement("button"); el.type="button"; el.className="tp"; el.textContent=t;
-      el.onclick=()=>{ $("#memSearch").value=t; Graph.highlight(t); paintTopicHot(t); }; cloud.appendChild(el); });
-  }
-  function paintTopicHot(t){ $$("#topicCloud .tp").forEach(e=>e.classList.toggle("hot",e.textContent===t)); }
-
-  function toggleMemory(force){
-    const on = force!=null?force : !document.body.classList.contains("memoryview");
-    document.body.classList.toggle("memoryview",on);
-    $("#memToggle").classList.toggle("on",on);
-    $("#memToggle").setAttribute("aria-pressed",on);
-    Graph.setExposure(on?1:0.5);
-    if(on) refreshHud();
-  }
-
-  function setMode(mode){
-    document.body.dataset.mode=mode;
-    for(const [id,m] of [["#mTalk","talk"],["#mBuild","build"]]){ $(id).classList.toggle("on",mode===m); $(id).setAttribute("aria-pressed",mode===m); }
-    $("#orbCta").innerHTML = mode==="build" ? "TAP · SPACE<br>TO COMMAND" : "TAP · SPACE<br>TO SPEAK";
-    $("#input").placeholder = mode==="build" ? "Describe a change for Claude Code to make…" : "Speak, or type a command…";
-    renderPresets();
-    if(state==="idle") setState("idle");
-  }
-
-  function renderPresets(){
-    const talk=[["Status report","Give me a brief status report."],["What's on my mind?","Summarise what we've talked about recently."],["Wind down","Any loose ends I should remember for later?"]];
-    const build=[["+ Subscribe section","Add a clean email subscribe section to the Daily Brief HQ homepage with a heading, one-line pitch, email input, and subscribe button. Keep the existing styling."],["Draft this week's issue","Generate a draft of this week's Daily Brief HQ newsletter issue as a new markdown file with 3 short curated items and intro."],["Dark mode toggle","Add a dark mode toggle to the Daily Brief HQ site that persists in localStorage."]];
-    const isBuild=document.body.dataset.mode==="build";
-    const box=$("#presets"); box.replaceChildren();
-    (isBuild?build:talk).forEach(([label,cmd])=>{ const c=document.createElement("button"); c.type="button"; c.className="chip";
-      if(isBuild){ const b=document.createElement("b"); b.textContent="▸ "; c.appendChild(b); }
-      c.appendChild(document.createTextNode(label)); c.title=cmd;
-      c.onclick=()=>handle(cmd); box.appendChild(c); });
-  }
-
-  function toggleListen(){
-    if(!Voice.supported){ toast("Voice input isn't supported in this browser. Type instead (Chrome and Edge support it)."); $("#input").focus(); return; }
-    if(Voice.listening){ Voice.stop(); }
-    else { Voice.start(t=>{ Voice.stop(); $("#input").value=""; handle(t); }); }
-  }
-
-  // Check whether JARVIS's brain (the bridge) is reachable. On the hosted site we only
-  // probe localhost once the bridge has worked before, so first-time visitors don't get
-  // a "wants to access your local network" browser prompt just for opening the page.
-  function bootHint(){
-    if(store.cfg.brain==="api"){
-      if(!store.cfg.key) toast("Talk brain is set to API key but none is saved. Add one in Settings ⚙, or switch to Local Claude (no key).",6500);
-      return;
-    }
-    if(!isLocalPage && !store.cfg.bridgeSeen) return;
-    fetch(bridgeBase()+"/health").then(r=>r.ok?r.json():Promise.reject()).then(()=>{
-      store.cfg.bridgeSeen=true; store.saveCfg(); delete document.body.dataset.bridge;
-      toast("Connected to your local Claude. Talk mode is ready.",3600);
-    }).catch(()=>{
-      document.body.dataset.bridge="offline"; $("#statusText").textContent="Bridge offline";
-      toast("To talk, start JARVIS's brain in a terminal:  node bridge/server.mjs",6500);
-    });
-  }
-
-  function purgeMemory(){
-    if(!confirm("Purge the entire memory core and conversation history? This can't be undone.")) return;
-    store.memories=[]; store.links=[]; store.chat=[]; store.saveMem(); store.saveChat();
-    Graph.load([],[]); Graph.highlight(""); $("#memSearch").value="";
-    $$("#transcript .msg").forEach(e=>e.remove());
-    refreshHud(); toast("Memory core purged.");
-  }
-
-  // settings dialog: focus moves in on open and back to the gear on close
-  const scrim=$("#scrim");
-  const settingsOpen=()=>scrim.classList.contains("open");
-  function openSettings(){
-    $("#cfgBrain").value=store.cfg.brain||"local";
-    $("#cfgKey").value=store.cfg.key||""; $("#cfgModel").value=store.cfg.model; $("#cfgBridge").value=store.cfg.bridge;
-    $("#cfgSpeak").checked=!!store.cfg.speak; $("#cfgVoice").value=store.cfg.voice||"";
-    if(!$("#cfgModel").value) $("#cfgModel").value="claude-opus-5";
-    scrim.classList.add("open"); $("#cfgBrain").focus();
-  }
-  function closeSettings(){ scrim.classList.remove("open"); $("#settingsBtn").focus(); }
-  function saveSettings(e){
-    e.preventDefault();
-    const bridge=$("#cfgBridge").value.trim()||DEFAULT_BRIDGE;
-    if(!/^https?:\/\/[^\s/]+/i.test(bridge)){ toast("Bridge URL should look like http://localhost:8787"); $("#cfgBridge").focus(); return; }
-    const brain=$("#cfgBrain").value, key=$("#cfgKey").value.trim();
-    if(brain==="api" && key && !/^sk-ant-/.test(key)) toast("That doesn't look like an Anthropic key (they start with sk-ant-). Saved anyway.",4200);
-    Object.assign(store.cfg,{ brain, key, model:$("#cfgModel").value, bridge, speak:$("#cfgSpeak").checked, voice:$("#cfgVoice").value });
-    if(!store.cfg.speak) Voice.shutUp();
-    store.saveCfg(); closeSettings(); toast("Configuration saved.");
-  }
-
-  function boot(){
-    Graph.init($("#stage"));
-    Graph.load(store.memories, store.links);
-    // one-time repair: memories saved before links were persisted → rebuild them
-    if(store.links.length===0 && store.memories.length>1){
-      Graph.relinkAll(); store.links=Graph.exportLinks(); store.saveMem();
-    }
-    refreshHud();
-    // restore the last few lines of the transcript
-    store.chat.slice(-8).forEach(m=>addMsg(m.role==="user"?"user":"assistant",m.content));
-
-    // events
-    $("#orb").onclick=toggleListen;
-    $("#mic").onclick=toggleListen;
-    $("#composer").addEventListener("submit",e=>{ e.preventDefault(); const v=$("#input").value.trim(); if(v && state!=="thinking"){ $("#input").value=""; } handle(v); });
-    $("#mTalk").onclick=()=>setMode("talk");
-    $("#mBuild").onclick=()=>setMode("build");
-    $("#memToggle").onclick=()=>toggleMemory();
-    $("#memSearch").addEventListener("input",e=>{ Graph.highlight(e.target.value); paintTopicHot(e.target.value.trim().toLowerCase()); });
-    $("#wipeMem").onclick=purgeMemory;
-
-    $("#settingsBtn").onclick=openSettings;
-    $("#cfgClose").onclick=closeSettings;
-    scrim.onclick=e=>{ if(e.target===scrim) closeSettings(); };
-    $("#cfgForm").addEventListener("submit",saveSettings);
-
-    // keyboard: Space=talk, M=memory, Esc=close/stop
-    window.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){
-        if(settingsOpen()){ closeSettings(); return; }
-        Voice.shutUp(); if(state==="speaking")setState("idle");
-        if(document.body.classList.contains("memoryview")) toggleMemory(false);
-        return;
-      }
-      if(settingsOpen()||e.metaKey||e.ctrlKey||e.altKey) return;
-      const el=document.activeElement, tag=el?.tagName||"";
-      const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(tag)||el?.isContentEditable;
-      if(typing) return;
-      if(e.code==="Space" && !e.repeat && !/^(BUTTON|A)$/.test(tag)){ e.preventDefault(); toggleListen(); }
-      else if(e.key==="m"||e.key==="M"){ toggleMemory(); }
-    });
-
-    setMode("talk"); setState("idle");
-    setTimeout(bootHint,900);
-  }
-
-  return { boot, setState, get state(){return state;}, handle, remember };
-})();
-
-document.addEventListener("DOMContentLoaded",App.boot);
-</script>
+  <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
