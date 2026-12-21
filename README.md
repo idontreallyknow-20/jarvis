@@ -2,7 +2,7 @@
 
 A holographic AI voice assistant with a memory you can see. Talk to it, hear it answer, and watch every exchange become a glowing node in a live memory graph.
 
-**Live:** https://jarvis-joseph-leung.vercel.app · **About:** https://jarvis-joseph-leung.vercel.app/about
+**Live:** https://idontreallyknow-20.github.io/jarvis · **About:** https://idontreallyknow-20.github.io/jarvis/about
 
 - **Talk mode:** speak or type, JARVIS answers out loud. It thinks with your Claude Pro/Max subscription through a small local bridge (no API key), or with an Anthropic API key if you have one.
 - **Build mode:** say a change and the bridge runs Claude Code headless to edit files in a project on your machine.
@@ -63,4 +63,4 @@ The hosted page can still reach your local bridge because the request comes from
 
 ---
 
-Built by [Joseph Leung](https://josephleung-site.vercel.app/).
+Built by [Joseph Leung](https://idontreallyknow-20.github.io/).

@@ -41,7 +41,7 @@ const RUN_TIMEOUT = 5 * 60 * 1000;               // 5 minutes per build, then we
 // Web pages allowed to call the bridge from your browser. Any localhost port is
 // always allowed; add your own hosted copy with ALLOWED_ORIGINS="https://a.com,https://b.com".
 const ALLOWED_ORIGINS = new Set([
-  "https://jarvis-joseph-leung.vercel.app",
+  "https://idontreallyknow-20.github.io",
   ...(process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean),
 ]);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
