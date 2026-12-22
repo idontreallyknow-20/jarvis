@@ -449,7 +449,7 @@ void main(){ float d=length(vP), px=1./vS; vec3 cy=vec3(.36,.83,.97), am=vec3(1.
     }
   }
   const op = {};
-  function placeOrb() { if (!orbEl) return; project(0, 0, 0, op); const d = CORE_R * op.s * 1.36; orbEl.style.width = orbEl.style.height = d.toFixed(1) + "px"; orbEl.style.fontSize = clamp(d * .135, 10.5, 16).toFixed(1) + "px"; orbEl.classList.toggle("small", d < 116); orbEl.style.transform = `translate(${op.sx.toFixed(1)}px,${op.sy.toFixed(1)}px) translate(-50%,-50%)`; }
+  function placeOrb() { if (!orbEl) return; project(0, 0, 0, op); const d = CORE_R * op.s * 1.36; orbEl.style.width = orbEl.style.height = d.toFixed(1) + "px"; orbEl.style.fontSize = clamp(d * .135, 10.5, 16).toFixed(1) + "px"; orbEl.classList.toggle("small", d < 116); orbEl.classList.toggle("tiny", d < 88); orbEl.style.transform = `translate(${op.sx.toFixed(1)}px,${op.sy.toFixed(1)}px) translate(-50%,-50%)`; }
 
   /* ---------------- pointer and keys ---------------- */
   const pts = new Map(); let pinch = 0, moved = 0;
