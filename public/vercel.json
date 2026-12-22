@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/:path*", "destination": "https://idontreallyknow-20.github.io/jarvis/:path*", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
