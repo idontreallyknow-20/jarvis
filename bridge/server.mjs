@@ -6,7 +6,7 @@
 // just Node's built-in `http` + `child_process`.
 //
 //   POST /build   { "prompt": "add a subscribe section" }
-//     -> runs:  claude -p "ultrathink <prompt>" --model claude-opus-5 \
+//     -> runs:  claude -p "ultrathink <prompt>" --model claude-opus-5-6 \
 //                       --permission-mode acceptEdits --output-format json \
 //                       --allowedTools "Read,Edit,Write"
 //     -> returns { summary, result, raw }
@@ -35,7 +35,7 @@ import { resolve } from "node:path";
 const HOST        = "127.0.0.1";                 // localhost ONLY, do not change to 0.0.0.0
 const PORT        = Number(process.env.PORT) || 8787;
 const PROJECT_DIR = resolve(process.env.PROJECT_DIR || process.cwd()); // where Claude Code edits
-const MODEL       = process.env.JARVIS_MODEL || "claude-opus-5"; // falls back to "opus" if this string errors
+const MODEL       = process.env.JARVIS_MODEL || "claude-opus-5-6"; // falls back to "opus" if this string errors
 const RUN_TIMEOUT = 5 * 60 * 1000;               // 5 minutes per build, then we kill it
 
 // Web pages allowed to call the bridge from your browser. Any localhost port is
@@ -47,7 +47,7 @@ const ALLOWED_ORIGINS = new Set([
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const LOCAL_HOST   = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const originAllowed = (o) => !o || LOCAL_ORIGIN.test(o) || ALLOWED_ORIGINS.has(o); // no Origin = curl / scripts
-const MODEL_NAME = /^[a-z0-9][a-z0-9.\-]{1,63}$/;  // model ids like claude-opus-5; never a --flag
+const MODEL_NAME = /^[a-z0-9][a-z0-9.\-]{1,63}$/;  // model ids like claude-opus-5-6; never a --flag
 
 // Tools Claude Code is allowed to use. Read/Edit/Write are safe file ops.
 //

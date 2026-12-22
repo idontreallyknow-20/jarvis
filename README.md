@@ -43,7 +43,7 @@ Bridge options (all optional environment variables):
 | --- | --- | --- |
 | `PROJECT_DIR` | current directory | Folder Build mode edits. Keep it in git. |
 | `PORT` | `8787` | Bridge port |
-| `JARVIS_MODEL` | `claude-opus-5` | Model for Build mode (falls back to `opus`) |
+| `JARVIS_MODEL` | `claude-opus-5-6` | Model for Build mode (falls back to `opus`) |
 | `ALLOWED_ORIGINS` | none | Extra sites allowed to call the bridge, comma separated, e.g. your own hosted copy |
 
 Prefer an API key? Press **Connect Claude** and paste one. Talk mode then calls the API straight from your browser and doesn't need the bridge.

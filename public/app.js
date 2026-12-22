@@ -17,7 +17,7 @@ const list = v => Array.isArray(v) ? v : [];
 
 // what this browser keeps. Demo memories never go in here.
 const store = {
-  cfg: { key: "", brain: "local", model: "claude-opus-5", bridge: DEFAULT_BRIDGE, speak: true, voice: "", bridgeSeen: false, ...LS.get("jarvis.cfg", {}) },
+  cfg: { key: "", brain: "local", model: "claude-opus-5-6", bridge: DEFAULT_BRIDGE, speak: true, voice: "", bridgeSeen: false, ...LS.get("jarvis.cfg", {}) },
   memories: list(LS.get("jarvis.memories", [])),   // {id,text,role,topics[],ts}
   links: list(LS.get("jarvis.links", [])),         // {a,b,strength}
   chat: list(LS.get("jarvis.chat", [])),           // {role:'user'|'assistant', content}
@@ -119,9 +119,9 @@ async function askClaude(userText, history) {
   const cfg = store.cfg;
   if (!cfg.key) throw new Error("No API key saved. Press Connect Claude to add one, or switch to Local Claude in Settings.");
   const body = {
-    model: cfg.model, max_tokens: 1024,
-    // spoken small talk: keep thinking light (Haiku 4.5 doesn't take the effort setting)
-    ...(/haiku/.test(cfg.model) ? {} : { output_config: { effort: "low" } }),
+    model: cfg.model, max_tokens: 4096,
+    // spoken small talk: keep thinking light (a saved Haiku 4.5 doesn't take the effort setting)
+    ...(/haiku-4/.test(cfg.model) ? {} : { output_config: { effort: "low" } }),
     system: "You are JARVIS, a witty, precise personal AI assistant in the spirit of Tony Stark's assistant. Replies are spoken aloud, so be concise (1–4 sentences), natural, and lightly urbane. Address the user as 'sir' occasionally but sparingly. No markdown, lists, or emoji, just spoken prose.",
     messages: [...history.map(m => ({ role: m.role, content: m.content })), { role: "user", content: userText }]
   };
@@ -152,8 +152,8 @@ const App = (() => {
   function setState(s) {
     state = s; body.dataset.state = s; Graph.setState(s);
     const word = { listening: "Listening", speaking: "Speaking", thinking: demo ? "Searching" : mode() === "build" ? "Building" : "Thinking" }[s];
-    const cta = $("#orbCta"); cta.replaceChildren(word || (Voice.supported ? "Tap to talk" : "Type below"));
-    if (!word && Voice.supported) cta.append(el("small", "", "or press Space"));
+    const cta = $("#orbCta"); cta.replaceChildren(word || (Voice.supported ? el("i", "", "Tap to ") : "Type below"));
+    if (!word && Voice.supported) cta.append("talk", el("small", "", "or press Space")); // a tiny dial shows only "Talk"
     $("#statusText").textContent = word || "";
     $("#mic").classList.toggle("live", s === "listening");
     $("#send").disabled = s === "thinking";
@@ -406,7 +406,7 @@ const App = (() => {
     const c = store.cfg;
     $("#cfgBrain").value = c.brain || "local"; $("#cfgKey").value = c.key || ""; $("#cfgModel").value = c.model; $("#cfgBridge").value = c.bridge;
     $("#cfgSpeak").checked = !!c.speak; $("#cfgVoice").value = c.voice || "";
-    if (!$("#cfgModel").value) $("#cfgModel").value = "claude-opus-5";
+    if (!$("#cfgModel").value) $("#cfgModel").value = "claude-opus-5-6";
     setDlg.showModal();
   }
   function saveSettings(e) {

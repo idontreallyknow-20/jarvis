@@ -18,6 +18,10 @@ button,input,select{font:inherit;color:inherit}
 #orb{position:fixed;left:0;top:0;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-content:center;text-align:center;color:var(--ink);font-weight:560;font-size:15px;line-height:1.25}
 #orb small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--soft)}
 #orb.small small{display:none}
+#orb i{font-style:normal}
+#orb.tiny{font-size:11px!important;white-space:nowrap}
+#orb.tiny i{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#orb.tiny span{display:block}#orb.tiny span::first-letter{text-transform:capitalize}
 #orb:hover{color:var(--cyan)}
 #orb:focus-visible{border-radius:50%;outline-offset:0}
 body[data-state=listening] #orb{color:var(--amber)}
