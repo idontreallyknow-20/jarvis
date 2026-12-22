@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jarvis-joseph-leung.vercel.app/sitemap.xml
+Sitemap: https://idontreallyknow-20.github.io/jarvis/sitemap.xml
